@@ -27,8 +27,24 @@ npm run dev        # http://localhost:3000
 npm run build      # static export → ./out
 ```
 
-Pushes to `main` deploy automatically via `.github/workflows/deploy.yml`
-→ **https://d4vid-le.github.io/build-and-assess/**
+**Deploy target: Netlify** (root-served, so Next's absolute `/_next` asset
+paths work out of the box — GitHub Pages' `/build-and-assess/` subpath does
+not, which is why that route was dropped).
+
+- **From the repo (recommended):** [app.netlify.com](https://app.netlify.com)
+  → *Add new site → Import an existing project* → pick
+  `d4vid-le/build-and-assess`. `netlify.toml` supplies everything (build
+  command `npm run build`, publish dir `out`, Node 22) — pushes to `main`
+  auto-deploy.
+- **One-off from this machine:**
+  ```bash
+  npx netlify-cli login
+  npx netlify-cli deploy --dir=out --prod
+  ```
+
+GitHub Actions (`CI` workflow) still builds on every push as a CI check.
+The legacy `gh-pages` branch / GitHub Pages site can be deleted from repo
+settings — its assets 404 by design (subpath mismatch).
 
 ### Lead capture endpoint
 
