@@ -78,6 +78,7 @@ export default function Experience() {
     let current = 0;
     let target = 0;
     let lastPi = -2;
+    let lastT = performance.now();
 
     const onScroll = () => {
       const max = document.documentElement.scrollHeight - window.innerHeight;
@@ -120,9 +121,12 @@ export default function Experience() {
       });
     };
 
-    const loop = () => {
+    const loop = (t: number) => {
       raf = requestAnimationFrame(loop);
-      current += (target - current) * 0.085; // weighted scrub
+      // frame-rate-independent smoothing (prevents judder/shake at variable FPS)
+      const dt = Math.min(0.1, (t - lastT) / 1000);
+      lastT = t;
+      current += (target - current) * (1 - Math.exp(-dt * 5.5));
       engine.setProgress(current);
       applyHud(current);
     };
